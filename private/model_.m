@@ -10,6 +10,7 @@ model = struct( ...
     'Z',               [], ...          % B-D subspace matrix
     'rcond',           false, ...       % regularization
     'tolerance',       sqrt(eps), ...   % tolerance
+    'cond_tolerance',  [], ...          % cutoff of kappa ([]: 1e-14)
     'iteration_limit', 50, ...          % limit of iterations
     'x_lb',            [], ...          % lower bounds on x
     'x_ub',            [], ...          % upper bounds on x

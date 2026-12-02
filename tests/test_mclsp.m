@@ -203,6 +203,40 @@ check(throws(@() clsp_ttest(q, 'sample_size', 2^100)) && isequal(st, rng), ...
       'M16 ttest sample_size bound');
 check(throws(@() clsp_cv_alpha(q, 'folds', 2^31)), 'M16 cv_alpha folds bound');
 
+% 1.0.1: corr refits with the fitted cond_tolerance, a surplus RHS entry,
+% the Z message, a bounded fit in other units
+C = diag([1 1e-8 1e-10]);
+q = clsp('C', C, 'b', ones(3, 1), 'cond_tolerance', 1e-6);
+ref = zeros(3, 1);
+for k = 1:3
+    t = clsp('C', C(setdiff(1:3, k), :), 'b', ones(2, 1), 'cond_tolerance', 1e-6);
+    ref(k) = t.kappaA - q.kappaA;
+end
+[~, q2] = clsp_corr(q);
+check(isequal(q.cond_tolerance, 1e-6) && ...
+      max(abs(q2.rmsa_dkappaA(:) - ref)) < 1e-8, '1.0.1 corr cond_tolerance');
+check(throws(@() clsp('problem', 'ap', 'm', 2, 'p', 2, 'b', [1 1 1 1 999], ...
+                     'zero_diagonal', true)), '1.0.1 zero_diagonal surplus b');
+q = clsp('problem', 'ap', 'm', 2, 'p', 2, 'b', [1 1 1 1], 'zero_diagonal', true);
+check(numel(q.b) == 6 && all(q.b(5:6) == 0), '1.0.1 zero_diagonal b');
+msg = '';
+try, clsp('C', 1, 'b', 1, 'Z', 2); catch err, msg = err.message; end
+check(~isempty(strfind(msg, 'not symmetric and idempotent')), '1.0.1 Z message');
+C = [1 2 0 1 3 1; 0 1 1 2 1 0; 2 0 1 1 0 1; 1 1 2 0 1 2];
+b = C * [1; -1; 2; -0.5; 1; 0.3];
+q = clsp('C', C, 'b', b, 'bounds', [0 Inf]);
+for s = [1e-9 1e9]
+    t = clsp('C', C, 'b', b * s, 'bounds', [0 Inf]);
+    check(max(abs(t.x(:) / s - q.x(:))) < 1e-8, sprintf('1.0.1 units %g', s));
+end
+% the projector check is absolute (a relative 1e-5 accepted Z = 0.999995)
+check(throws(@() clsp('C', 1, 'b', 1, 'Z', 0.999995, 'tolerance', 1e-12)), ...
+      '1.0.1 Z absolute');
+P = [1 1; 1 -1; 0 2];
+Z = P * ((P.' * P) \ P.');
+q = clsp('C', eye(3), 'b', [1; 2; 3], 'Z', Z);
+check(max(abs(q.z(:) - Z * [1; 2; 3])) < 1e-8, '1.0.1 Z computed projector');
+
 if isempty(fails)
     fprintf('mclsp: all %d tests passed\n', n);
 else

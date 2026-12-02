@@ -52,6 +52,13 @@ if is_ap
         for k = 1:min(m, p)
             M_diag(k, (k - 1) * p + k) = 1;
         end
+        % b holds the C and M rows only; the zeros are appended here
+        n_rhs = size(C, 1) + size(M, 1) * ~isempty(M);
+        if numel(b) ~= n_rhs
+            error('mclsp:input', ['b must have %d rows (C and M; the %d ' ...
+                  'zero-diagonal rows are appended), got %d.'], n_rhs, ...
+                  min(m, p), numel(b));
+        end
         if isempty(M)
             b = [b(1:min(size(C, 1), numel(b))); zeros(min(m, p), 1)];
             M = M_diag;

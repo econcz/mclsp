@@ -44,6 +44,8 @@ if ~isempty(o.cond_tolerance) && ~(isnumeric(o.cond_tolerance) && ...
     error('mclsp:input', ['cond_tolerance must be empty or a finite ' ...
           'number in [0, 1).']);
 end
+% kept for the refits of corr ([]: the internal cutoff)
+model.cond_tolerance = double(o.cond_tolerance);
 
 % (A), (b) Construct a conformable canonical form for the CLSP estimator
 zd = ~isempty(o.zero_diagonal) && logical(o.zero_diagonal);
@@ -123,12 +125,19 @@ if ~isempty(o.slack_sign), model.slack_sign = logical(o.slack_sign); end
 if ~isempty(o.scale),      model.scale      = logical(o.scale); end
 tol = model.tolerance;
 Z = model.Z;
-if size(Z, 1) ~= size(Z, 2) || size(Z, 1) ~= n_col || ...
-        any(abs(Z(:) - reshape(Z.', [], 1)) > tol + 1e-5 * abs(Z(:))) || ...
-        any(reshape(abs(Z * Z - Z), [], 1) > tol + 1e-5 * abs(Z(:)))
+if size(Z, 1) ~= size(Z, 2) || size(Z, 1) ~= n_col
     error('mclsp:input', ['Matrix Z must be symmetric, idempotent and ' ...
           'match the number of columns in A: expected (%d, %d), got ' ...
           '(%d, %d).'], n_col, n_col, size(Z, 1), size(Z, 2));
+end
+% an absolute test: the entries of a projector are at most 1 in absolute
+% value, and a relative term of 1e-5 accepted, e.g. Z = 0.999995 for
+% tolerance 1e-12
+if any(abs(Z(:) - reshape(Z.', [], 1)) > tol) || ...
+        any(reshape(abs(Z * Z - Z), [], 1) > tol)
+    error('mclsp:input', ['Matrix Z must be symmetric, idempotent and ' ...
+          'match the number of columns in A: Z is (%d, %d) but not ' ...
+          'symmetric and idempotent (within tolerance).'], n_col, n_col);
 end
 % (x_lb), (x_ub) Bounds on x and, if signed, on the S-block slacks
 [model.x_lb, model.x_ub] = bounds_(model.bounds, n_x);
@@ -205,10 +214,12 @@ for n_iter = 1:r_max
     model.sv_discarded = sv(~keep);
     u0 = H('in_Z', model.Z, V_k * ((U_k.' * model.b) ./ s_k));
     model.zhat0 = d .* u0;
-    % the bound tolerance tolerance*max(1, max|b| / max|A*Z|) in units of z
+    % the bound tolerance tolerance*max|b| / max|A*Z| in units of z
     a_max = max([abs(AZ(:)); 0]);
     if a_max <= 0, a_max = 1; end
-    s_z = max(1, max([abs(model.b); 0]) / a_max);
+    % no floor of 1: a table in units of 1e-9 is fitted as in units of 1
+    s_z = max([abs(model.b); 0]) / a_max;
+    if ~(isfinite(s_z) && s_z > 0), s_z = 1; end
     if bounded
         [u_hat, fixed, fixed_at, s_step1, e_step1] = bvls_(A_k, model.b, ...
             lb_u, ub_u, diag(model.Z) > 0.5, model.tolerance, ...
