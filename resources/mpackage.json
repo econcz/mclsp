@@ -1,6 +1,6 @@
 {
     "name": "mclsp",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "id": "a9fb73fe-0fd7-4427-b23e-3bf251188068",
     "formerNames": [],
     "displayName": "mclsp: Convex Least Squares Programming (CLSP)",

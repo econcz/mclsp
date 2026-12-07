@@ -3,6 +3,16 @@
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.1.2] – 2026-12-07
+
+The code and the results are unchanged.
+
+### Changed
+
+- The `.mltbx` of the GitHub release carries the File Exchange metadata: tags, a cover image and the Optimization Toolbox as a required product, which is needed only for a fit at α < 1.
+- The version references in the help text and README name 1.1.2.
+
+
 ## [1.1.1] – 2026-12-07
 
 The code and the results are unchanged.

@@ -9,7 +9,7 @@ function model = clsp(varargin)
 %   (Moore-Penrose, or Bott-Duffin with a projector Z), optionally iterated
 %   for refinement and, if 'bounds' or 'slack_sign' are set, computed by
 %   bounded-variable least squares; (2) a convex correction by Lasso, Ridge
-%   or Elastic Net regularization (if 'final'). mclsp 1.1.1 implements the
+%   or Elastic Net regularization (if 'final'). mclsp 1.1.2 implements the
 %   methodology of pyclsp 5.1.0 and rclsp 3.1.0; the MATLAB-specific
 %   differences are listed in the README.
 %
