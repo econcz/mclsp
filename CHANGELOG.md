@@ -3,6 +3,20 @@
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.1.1] – 2026-12-07
+
+The code and the results are unchanged.
+
+### Added
+
+- The MATLAB package definition `resources/mpackage.json`: name, version, identifier (that of the `.mltbx`), release compatibility (R2016b or later), for MATLAB Central File Exchange and the MATLAB Package Manager (`mpminstall`).
+- A File Exchange badge and the installation from File Exchange, the `.mltbx` of the GitHub release and conda in the README.
+
+### Changed
+
+- The version references in the help text and README name 1.1.1.
+
+
 ## [1.1.0] – 2026-12-07
 
 Version 1.0.0 republished under a new number for MATLAB Central File Exchange, which does not accept a version twice. The code and the results are unchanged.

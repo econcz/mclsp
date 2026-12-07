@@ -1,0 +1,19 @@
+{
+    "name": "mclsp",
+    "version": "1.1.1",
+    "id": "a9fb73fe-0fd7-4427-b23e-3bf251188068",
+    "formerNames": [],
+    "displayName": "mclsp: Convex Least Squares Programming (CLSP)",
+    "summary": "Convex Least Squares Programming (CLSP) for every alpha",
+    "description": "Convex Least Squares Programming (CLSP) for every alpha in MATLAB: the implementation of rclsp 3.1.0 and pyclsp 5.1.0, with the Optimization Toolbox; the toolbox-free version at alpha = 1 is mclspl2. Optimization Toolbox is needed for a Step 2 fit at alpha < 1; without it, the fit warns and returns the Step 1 estimate. Written for MATLAB R2016b or later; tested on R2025b, R2026b and GNU Octave 11.3. Documentation: README.md and https://github.com/econcz/mclsp.",
+    "provider": {
+        "name": "Ilya Bolotov",
+        "organization": "",
+        "email": "",
+        "url": "https://github.com/econcz"
+    },
+    "folders": [],
+    "dependencies": [],
+    "releaseCompatibility": ">=R2016b",
+    "schemaVersion": "1.1.0"
+}
