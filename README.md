@@ -2,13 +2,15 @@
 
 [![View mclsp on File Exchange](https://www.mathworks.com/matlabcentral/images/matlab-file-exchange.svg)](https://www.mathworks.com/matlabcentral/fileexchange/185403-mclsp)
 
+![mclsp: from a first estimate to the minimum](resources/mclsp.png)
+
 **Convex Least Squares Programming (CLSP)** is a two-step estimator for solving underdetermined, ill-posed or structurally constrained least-squares problems. It combines pseudoinverse-based estimation with convex-programming correction (Lasso, Ridge or Elastic Net).
 
 The cutoff on small singular values (`'rcond'`), the condition-number diagnostics and the verification of the correction make ill-conditioning visible and controllable; they do not remove the sensitivity of an ill-conditioned problem itself (see [Limitations](#limitations)).
 
 All rows of the system, the constraint rows included, are fitted in least squares; only bounds on the unknowns and the signs of the slack variables are enforced exactly (see [How CLSP Works](#how-clsp-works) and [Limitations](#limitations)). The package also provides numerical stability analysis and CLSP-specific diagnostics, including partial R², normalized RMSE (NRMSE), Monte Carlo t-tests for mean NRMSE and heuristic condition-number-based sensitivity bands. All calculations use double precision.
 
-The method is described in Bolotov (2025), see [Bibliography](#bibliography). Version 1.1.2 of mclsp implements the methodology of [pyclsp 5.1.0](https://github.com/econcz/pyclsp) and [rclsp 3.1.0](https://cran.r-project.org/package=rclsp) for every α in [0, 1]. Each row or variable has a tolerance in its own terms with a floor set by rounding. Step 2 verifies the solution and attempts to polish it to the exact minimizer. Blocks of `A` with no unknown in common are solved apart when their scales differ.
+The method is described in Bolotov (2025), see [Bibliography](#bibliography). Version 1.1.4 of mclsp implements the methodology of [pyclsp 5.1.0](https://github.com/econcz/pyclsp) and [rclsp 3.1.0](https://cran.r-project.org/package=rclsp) for every α in [0, 1]. Each row or variable has a tolerance in its own terms with a floor set by rounding. Step 2 verifies the solution and attempts to polish it to the exact minimizer. Blocks of `A` with no unknown in common are solved apart when their scales differ.
 
 Step 2 is solved by the **Optimization Toolbox** (`quadprog`, `linprog`, `lsqlin`), like Stata's `clsp`; the toolbox-free version at α = 1 is [mclspl2](https://github.com/econcz/mclspl2), like Stata's `clspl2`. The [MATLAB-specific differences](#matlab-specific-differences) are listed below. Changes between versions are listed in [CHANGELOG.md](CHANGELOG.md).
 
@@ -34,7 +36,7 @@ Step 2 is solved by the **Optimization Toolbox** (`quadprog`, `linprog`, `lsqlin
 - [Limitations](#limitations)
 - [MATLAB-Specific Differences](#matlab-specific-differences)
 - [Tests and Parity](#tests-and-parity)
-- [What's New in 1.1.2](#whats-new-in-112)
+- [What's New in 1.1.4](#whats-new-in-114)
 - [Citing](#citing)
 - [Acknowledgments](#acknowledgments) · [Bibliography](#bibliography) · [License](#license)
 
@@ -1310,7 +1312,7 @@ With sd(`b`) = 0, `clsp` issues no warning: NRMSE is `Inf`, R² is `NaN`, and fo
 
 ## MATLAB-Specific Differences
 
-mclsp 1.1.2 follows rclsp 3.1.0 and pyclsp 5.1.0 in its algorithm, defaults, statuses, warnings and errors. The differences are:
+mclsp 1.1.4 follows rclsp 3.1.0 and pyclsp 5.1.0 in its algorithm, defaults, statuses, warnings and errors. The differences are:
 
 - **Solvers.** `quadprog` replaces OSQP (α = 1) and CLARABEL (0 < α < 1). `linprog` replaces CLARABEL for the Lasso (α = 0) and HiGHS in the linear programs of the polishes. The bounded least-squares fallback of Step 1 uses `lsqlin` (CLARABEL in rclsp and scipy's BVLS in pyclsp). The dual Newton method of mclspl2 replaces the retry of OSQP with CLARABEL at α = 1.
   - The retries differ accordingly ([Solvers and Verification](#solvers-and-verification)): `linprog` is retried with `quadprog`, and `quadprog` at 0 < α < 1 with the tolerances 10⁻⁸ of CLARABEL instead of CLARABEL with `static_regularization_constant` = 10⁻¹². mclsp takes no solver options (the `...` of rclsp, the keyword arguments of pyclsp); `solver_args` holds only the solver (`struct('solver', 'QUADPROG')`, or `struct()` if none was given), and the refits reuse it at every α at which it applies (`'linprog'` only at α = 0, `'dual newton'` only at α = 1).
@@ -1377,7 +1379,9 @@ Each differing `(set, case)` is counted once. A change of residual sign is count
 
 At α = 0 different points can attain the same minimum L1 distance: `linprog` can return a vertex where CLARABEL returns another point. Of the 131 R2026b fits that differ in z or `final`, 126 have a non-unique minimizer or rounding at large totals, three have an *'optimal_inaccurate'* status in rclsp and two (`cases/seven_8e15` and `cases/seven_zero`) have a lower MATLAB objective (8.7 vs 9.325, confirmed by an independent `linprog` solve). At α = 0.5 the 16 differences in z or `final` consist of 12 rounding-scale differences and four status changes. These include two `quadprog` fallbacks where CLARABEL succeeds. On R2025b at each α, 268 fits finished *'optimal'* without a solver, one skipped Step 2 and the 465 that needed a solver fell back to zhat.
 
-## What's New in 1.1.2
+## What's New in 1.1.4
+
+Version 1.1.4 has a new cover image, which is now stored in the repository (`resources/mclsp.png`, with a small copy for GNU Octave in `doc/mclsp.png`); the code and the results are unchanged. The notes of versions 1.1.2, 1.1.1, 1.1.0 and 1.0.0 follow.
 
 Version 1.1.2 republishes version 1.1.1 with the File Exchange metadata in the `.mltbx`: tags, a cover image and the Optimization Toolbox as a required product, which is needed only for a fit at α < 1; the code and the results are unchanged. The notes of versions 1.1.1, 1.1.0 and 1.0.0 follow.
 
@@ -1405,7 +1409,7 @@ Bolotov, I. (2025). CLSP: Linear Algebra Foundations of a Modular Two-Step Conve
 
 and the version of the package you used:
 
-mclsp, version 1.1.2: A Modular Two-Step Convex Optimization Estimator for Ill-Posed Problems [MATLAB package]. [https://github.com/econcz/mclsp](https://github.com/econcz/mclsp)
+mclsp, version 1.1.4: A Modular Two-Step Convex Optimization Estimator for Ill-Posed Problems [MATLAB package]. [https://github.com/econcz/mclsp](https://github.com/econcz/mclsp)
 
 ```bibtex
 @article{bolotov2025clsp,
@@ -1423,7 +1427,7 @@ mclsp, version 1.1.2: A Modular Two-Step Convex Optimization Estimator for Ill-P
 @manual{mclsp,
   title   = {mclsp: A Modular Two-Step Convex Optimization Estimator for
              Ill-Posed Problems},
-  note    = {MATLAB package version 1.1.2},
+  note    = {MATLAB package version 1.1.4},
   url     = {https://github.com/econcz/mclsp}
 }
 ```

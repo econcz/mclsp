@@ -3,6 +3,16 @@
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.1.4] – 2026-12-28
+
+The code and the results are unchanged.
+
+### Changed
+
+- A new cover image with a symbol and the name of the package: `resources/mclsp.png` for the README, the `.mltbx` and File Exchange and `doc/mclsp.png` (small) for GNU Octave. It is now stored in the repository, and `resources/extensions.json` names it for the Add-On Manager of MATLAB.
+- The version references in the help text and README name 1.1.4.
+
+
 ## [1.1.2] – 2026-12-07
 
 The code and the results are unchanged.
